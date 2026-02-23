@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Learning Proyek Kelas XII SMK</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Poppins', sans-serif; }
+    .heading-font { font-family: 'Space Grotesk', sans-serif; }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.4); }
+      50% { box-shadow: 0 0 40px rgba(99, 102, 241, 0.8); }
+    }
+    
+    @keyframes slide-up {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes confetti {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+    }
+    
+    .animate-float { animation: float 3s ease-in-out infinite; }
+    .animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+    .animate-slide-up { animation: slide-up 0.6s ease-out forwards; }
+    
+    .card-hover {
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .card-hover:hover {
+      transform: translateY(-8px) scale(1.02);
+    }
+    
+    .gradient-text {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6, #d946ef);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    
+    .progress-bar {
+      background: linear-gradient(90deg, #6366f1, #8b5cf6, #d946ef);
+      background-size: 200% 100%;
+      animation: gradient-move 2s linear infinite;
+    }
+    
+    @keyframes gradient-move {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      animation: confetti 1s ease-out forwards;
+    }
+    
+    .nav-link {
+      position: relative;
+      overflow: hidden;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #6366f1, #d946ef);
+      transition: all 0.3s ease;
+      transform: translateX(-50%);
+    }
+    .nav-link:hover::after {
+      width: 100%;
+    }
+    
+    .certificate-bg {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 50%, #fbbf24 100%);
+      border: 8px double #92400e;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 overflow-auto">
+  <div id="app" class="w-full min-h-full">
+   <!-- Music Player -->
+   <div id="music-player" class="fixed bottom-20 md:bottom-4 right-4 z-40 glass-effect rounded-2xl p-4 shadow-lg">
+    <div class="flex items-center gap-3"><button id="music-toggle" onclick="toggleMusic()" class="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full flex items-center justify-center hover:opacity-90 transition-all shadow-lg hover:shadow-purple-500/50"> <span id="music-icon" class="text-xl">🔊</span> </button>
+     <div class="hidden md:block">
+      <p class="text-sm text-slate-700 font-medium">Musik Latar</p>
+      <p id="music-status" class="text-xs text-slate-500">Sedang diputar...</p>
+     </div>
+    </div>
+   </div><!-- Navigation -->
+   <nav class="fixed top-0 left-0 right-0 z-50 glass-effect shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-3">
+     <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+       <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center animate-float">
+        <span class="text-xl">📚</span>
+       </div><span id="nav-title" class="heading-font font-bold text-lg text-slate-800">E-Learning Proyek XII</span>
+      </div>
+      <div class="hidden md:flex items-center gap-6">
+       <button onclick="showSection('home')" class="nav-link text-slate-600 hover:text-indigo-600 font-medium transition-colors py-1">Beranda</button> <button onclick="showSection('materi')" class="nav-link text-slate-600 hover:text-indigo-600 font-medium transition-colors py-1">Materi</button> <button onclick="showSection('game')" class="nav-link text-slate-600 hover:text-indigo-600 font-medium transition-colors py-1">Game</button> <button onclick="showSection('lkpd')" class="nav-link text-slate-600 hover:text-indigo-600 font-medium transition-colors py-1">LKPD</button>
+      </div>
+      <div class="flex items-center gap-2">
+       <div id="progress-indicator" class="hidden md:flex items-center gap-2 bg-indigo-50 px-3 py-1.5 rounded-full">
+        <span class="text-xs text-indigo-600 font-medium">Progress:</span>
+        <div class="w-20 h-2 bg-indigo-100 rounded-full overflow-hidden">
+         <div id="progress-fill" class="h-full progress-bar rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div><span id="progress-text" class="text-xs text-indigo-600 font-bold">0%</span>
+       </div>
+      </div>
+     </div>
+    </div>
+   </nav><!-- Mobile Navigation -->
+   <div class="fixed bottom-0 left-0 right-0 z-50 glass-effect shadow-lg md:hidden">
+    <div class="flex justify-around py-2">
+     <button onclick="showSection('home')" class="flex flex-col items-center p-2 text-slate-600 hover:text-indigo-600"> <span class="text-xl">🏠</span> <span class="text-xs mt-1">Beranda</span> </button> <button onclick="showSection('materi')" class="flex flex-col items-center p-2 text-slate-600 hover:text-indigo-600"> <span class="text-xl">📖</span> <span class="text-xs mt-1">Materi</span> </button> <button onclick="showSection('game')" class="flex flex-col items-center p-2 text-slate-600 hover:text-indigo-600"> <span class="text-xl">🎮</span> <span class="text-xs mt-1">Game</span> </button> <button onclick="showSection('lkpd')" class="flex flex-col items-center p-2 text-slate-600 hover:text-indigo-600"> <span class="text-xl">📝</span> <span class="text-xs mt-1">LKPD</span> </button>
+    </div>
+   </div><!-- Home Section -->
+   <section id="home-section" class="pt-20 pb-24 px-4">
+    <div class="max-w-6xl mx-auto">
+     <!-- Hero -->
+     <div class="text-center py-12 animate-slide-up">
+      <div class="inline-block mb-4">
+       <span class="px-4 py-1.5 bg-indigo-500/20 text-indigo-300 text-sm font-medium rounded-full border border-indigo-400/30"> ✨ Kelas XII SMK </span>
+      </div>
+      <h1 id="main-title" class="heading-font text-4xl md:text-6xl font-bold text-white mb-4">Pembelajaran <span class="gradient-text">Proyek</span></h1>
+      <p id="welcome-text" class="text-lg text-slate-300 max-w-2xl mx-auto mb-8">Selamat datang di platform e-learning interaktif! Pelajari materi, mainkan game edukatif, dan raih sertifikat kompetensimu.</p>
+      <div class="flex flex-wrap justify-center gap-4">
+       <button onclick="showSection('materi')" class="px-8 py-3 bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-semibold rounded-xl hover:opacity-90 transition-all shadow-lg shadow-indigo-500/30 animate-pulse-glow"> 🚀 Mulai Belajar </button> <button onclick="showSection('game')" class="px-8 py-3 bg-white/10 text-white font-semibold rounded-xl hover:bg-white/20 transition-all border border-white/20"> 🎮 Main Game </button>
+      </div>
+     </div><!-- Features -->
+     <div class="grid md:grid-cols-4 gap-4 mt-8">
+      <div class="glass-effect rounded-2xl p-6 card-hover" style="animation-delay: 0.1s">
+       <div class="w-12 h-12 bg-gradient-to-br from-blue-400 to-blue-600 rounded-xl flex items-center justify-center mb-4 text-2xl">
+        📊
+       </div>
+       <h3 class="font-semibold text-slate-800 mb-2">Infografis</h3>
+       <p class="text-sm text-slate-500">Visualisasi materi yang menarik dan mudah dipahami</p>
+      </div>
+      <div class="glass-effect rounded-2xl p-6 card-hover" style="animation-delay: 0.2s">
+       <div class="w-12 h-12 bg-gradient-to-br from-red-400 to-red-600 rounded-xl flex items-center justify-center mb-4 text-2xl">
+        🎬
+       </div>
+       <h3 class="font-semibold text-slate-800 mb-2">Video</h3>
+       <p class="text-sm text-slate-500">Pembelajaran melalui video interaktif</p>
+      </div>
+      <div class="glass-effect rounded-2xl p-6 card-hover" style="animation-delay: 0.3s">
+       <div class="w-12 h-12 bg-gradient-to-br from-green-400 to-green-600 rounded-xl flex items-center justify-center mb-4 text-2xl">
+        📽️
+       </div>
+       <h3 class="font-semibold text-slate-800 mb-2">Presentasi</h3>
+       <p class="text-sm text-slate-500">Slide presentasi lengkap dan terstruktur</p>
+      </div>
+      <div class="glass-effect rounded-2xl p-6 card-hover" style="animation-delay: 0.4s">
+       <div class="w-12 h-12 bg-gradient-to-br from-purple-400 to-purple-600 rounded-xl flex items-center justify-center mb-4 text-2xl">
+        🏆
+       </div>
+       <h3 class="font-semibold text-slate-800 mb-2">Sertifikat</h3>
+       <p class="text-sm text-slate-500">Raih sertifikat setelah menyelesaikan game</p>
+      </div>
+     </div><!-- Learning Path -->
+     <div class="mt-12 glass-effect rounded-2xl p-8">
+      <h2 class="heading-font text-2xl font-bold text-slate-800 mb-6 text-center">📍 Alur Pembelajaran</h2>
+      <div class="flex flex-col md:flex-row items-center justify-center gap-4">
+       <div class="flex items-center gap-3 bg-indigo-50 px-4 py-3 rounded-xl">
+        <span class="w-8 h-8 bg-indigo-500 text-white rounded-full flex items-center justify-center font-bold text-sm">1</span> <span class="text-slate-700 font-medium">Pelajari Materi</span>
+       </div><span class="hidden md:block text-2xl text-indigo-300">→</span> <span class="md:hidden text-2xl text-indigo-300">↓</span>
+       <div class="flex items-center gap-3 bg-purple-50 px-4 py-3 rounded-xl">
+        <span class="w-8 h-8 bg-purple-500 text-white rounded-full flex items-center justify-center font-bold text-sm">2</span> <span class="text-slate-700 font-medium">Mainkan Game</span>
+       </div><span class="hidden md:block text-2xl text-purple-300">→</span> <span class="md:hidden text-2xl text-purple-300">↓</span>
+       <div class="flex items-center gap-3 bg-pink-50 px-4 py-3 rounded-xl">
+        <span class="w-8 h-8 bg-pink-500 text-white rounded-full flex items-center justify-center font-bold text-sm">3</span> <span class="text-slate-700 font-medium">Raih Sertifikat</span>
+       </div><span class="hidden md:block text-2xl text-pink-300">→</span> <span class="md:hidden text-2xl text-pink-300">↓</span>
+       <div class="flex items-center gap-3 bg-amber-50 px-4 py-3 rounded-xl">
+        <span class="w-8 h-8 bg-amber-500 text-white rounded-full flex items-center justify-center font-bold text-sm">4</span> <span class="text-slate-700 font-medium">Kerjakan LKPD</span>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Materi Section -->
+   <section id="materi-section" class="pt-20 pb-24 px-4 hidden">
+    <div class="max-w-6xl mx-auto">
+     <div class="text-center mb-8">
+      <h2 class="heading-font text-3xl md:text-4xl font-bold text-white mb-2">📚 Materi Pembelajaran</h2>
+      <p class="text-slate-300">Pelajari semua materi sebelum mengerjakan game</p>
+     </div>
+     <div class="grid md:grid-cols-3 gap-6">
+      <!-- Infografis Card -->
+      <div class="glass-effect rounded-2xl overflow-hidden card-hover">
+       <div class="h-40 bg-gradient-to-br from-blue-400 to-indigo-600 flex items-center justify-center">
+        <span class="text-6xl">📊</span>
+       </div>
+       <div class="p-6">
+        <div class="flex items-center gap-2 mb-3">
+         <span class="px-2 py-1 bg-blue-100 text-blue-600 text-xs font-medium rounded-full">Infografis</span> <span id="infografis-status" class="px-2 py-1 bg-slate-100 text-slate-500 text-xs font-medium rounded-full">Belum dilihat</span>
+        </div>
+        <h3 class="font-bold text-lg text-slate-800 mb-2">Infografis Proyek</h3>
+        <p class="text-sm text-slate-500 mb-4">Visualisasi lengkap materi proyek dalam bentuk infografis yang menarik</p><a href="https://www.canva.com/design/DAHCFuhJ7s8/yprc8pd-bmzG4kBfa7turA/view?utm_content=DAHCFuhJ7s8&amp;utm_campaign=designshare&amp;utm_medium=link2&amp;utm_source=uniquelinks&amp;utlId=h69de51117f" target="_blank" rel="noopener noreferrer" onclick="markAsViewed('infografis')" class="block w-full py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-center font-semibold rounded-xl hover:opacity-90 transition-all"> Lihat Infografis 📊 </a>
+       </div>
+      </div><!-- Video Card -->
+      <div class="glass-effect rounded-2xl overflow-hidden card-hover">
+       <div class="h-40 bg-gradient-to-br from-red-400 to-pink-600 flex items-center justify-center">
+        <span class="text-6xl">🎬</span>
+       </div>
+       <div class="p-6">
+        <div class="flex items-center gap-2 mb-3">
+         <span class="px-2 py-1 bg-red-100 text-red-600 text-xs font-medium rounded-full">Video</span> <span id="video-status" class="px-2 py-1 bg-slate-100 text-slate-500 text-xs font-medium rounded-full">Belum dilihat</span>
+        </div>
+        <h3 class="font-bold text-lg text-slate-800 mb-2">Video Pembelajaran</h3>
+        <p class="text-sm text-slate-500 mb-4">Video penjelasan materi proyek yang mudah dipahami</p><a href="https://www.canva.com/design/DAHCFjTc2Zg/2FkVDeayyr3Y-TvGqLxfiw/view?utm_content=DAHCFjTc2Zg&amp;utm_campaign=designshare&amp;utm_medium=link2&amp;utm_source=uniquelinks&amp;utlId=he2a83f4568" target="_blank" rel="noopener noreferrer" onclick="markAsViewed('video')" class="block w-full py-3 bg-gradient-to-r from-red-500 to-pink-600 text-white text-center font-semibold rounded-xl hover:opacity-90 transition-all"> Tonton Video 🎬 </a>
+       </div>
+      </div><!-- Presentasi Card -->
+      <div class="glass-effect rounded-2xl overflow-hidden card-hover">
+       <div class="h-40 bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center">
+        <span class="text-6xl">📽️</span>
+       </div>
+       <div class="p-6">
+        <div class="flex items-center gap-2 mb-3">
+         <span class="px-2 py-1 bg-green-100 text-green-600 text-xs font-medium rounded-full">Presentasi</span> <span id="presentasi-status" class="px-2 py-1 bg-slate-100 text-slate-500 text-xs font-medium rounded-full">Belum dilihat</span>
+        </div>
+        <h3 class="font-bold text-lg text-slate-800 mb-2">Slide Presentasi</h3>
+        <p class="text-sm text-slate-500 mb-4">Presentasi lengkap tentang materi proyek kelas XII</p><a href="https://www.canva.com/design/DAHCFWv75FM/1ZQNNYcWcWav2TaHZg9WTw/view?utm_content=DAHCFWv75FM&amp;utm_campaign=designshare&amp;utm_medium=link2&amp;utm_source=uniquelinks&amp;utlId=he57bbb9d76" target="_blank" rel="noopener noreferrer" onclick="markAsViewed('presentasi')" class="block w-full py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white text-center font-semibold rounded-xl hover:opacity-90 transition-all"> Lihat Presentasi 📽️ </a>
+       </div>
+      </div>
+     </div>
+     <div class="mt-8 text-center">
+      <button onclick="showSection('game')" class="px-8 py-3 bg-gradient-to-r from-purple-500 to-pink-600 text-white font-semibold rounded-xl hover:opacity-90 transition-all shadow-lg"> Lanjut ke Game 🎮 → </button>
+     </div>
+    </div>
+   </section><!-- Game Section -->
+   <section id="game-section" class="pt-20 pb-24 px-4 hidden">
+    <div class="max-w-4xl mx-auto">
+     <div class="text-center mb-8">
+      <h2 class="heading-font text-3xl md:text-4xl font-bold text-white mb-2">🎮 Game Edukatif</h2>
+      <p class="text-slate-300">Jawab semua pertanyaan dengan benar untuk mendapatkan sertifikat!</p>
+     </div><!-- Game Container -->
+     <div id="game-container" class="glass-effect rounded-2xl p-8">
+      <!-- Game Start -->
+      <div id="game-start" class="text-center">
+       <div class="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-purple-400 to-pink-600 rounded-2xl flex items-center justify-center animate-float">
+        <span class="text-5xl">🎯</span>
+       </div>
+       <h3 class="heading-font text-2xl font-bold text-slate-800 mb-3">Quiz Proyek Kelas XII</h3>
+       <p class="text-slate-500 mb-6">Uji pemahamanmu tentang materi proyek dengan menjawab 10 pertanyaan berikut. Kamu harus menjawab minimal 8 pertanyaan dengan benar untuk mendapatkan sertifikat.</p>
+       <div class="flex flex-wrap justify-center gap-4 mb-6">
+        <div class="bg-indigo-50 px-4 py-2 rounded-xl">
+         <span class="text-indigo-600 font-bold">10</span> <span class="text-slate-500 text-sm ml-1">Pertanyaan</span>
+        </div>
+        <div class="bg-green-50 px-4 py-2 rounded-xl">
+         <span class="text-green-600 font-bold">80%</span> <span class="text-slate-500 text-sm ml-1">Min. Kelulusan</span>
+        </div>
+        <div class="bg-purple-50 px-4 py-2 rounded-xl">
+         <span class="text-purple-600 font-bold">🏆</span> <span class="text-slate-500 text-sm ml-1">Sertifikat</span>
+        </div>
+       </div>
+       <div class="mb-6">
+        <label class="block text-slate-700 font-medium mb-2">Masukkan Nama Lengkap:</label> <input type="text" id="player-name" placeholder="Nama lengkap untuk sertifikat" class="w-full max-w-sm mx-auto px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 focus:outline-none text-center text-lg">
+       </div><button onclick="startGame()" class="px-8 py-4 bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold rounded-xl hover:opacity-90 transition-all shadow-lg shadow-indigo-500/30 text-lg"> 🚀 Mulai Game </button>
+      </div><!-- Game Questions -->
+      <div id="game-questions" class="hidden">
+       <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+         <span class="text-3xl">❓</span>
+         <div>
+          <p class="text-sm text-slate-500">Pertanyaan</p>
+          <p class="font-bold text-slate-800"><span id="current-question">1</span>/10</p>
+         </div>
+        </div>
+        <div class="flex items-center gap-3">
+         <div class="text-right">
+          <p class="text-sm text-slate-500">Skor</p>
+          <p class="font-bold text-indigo-600"><span id="current-score">0</span> poin</p>
+         </div><span class="text-3xl">⭐</span>
+        </div>
+       </div>
+       <div class="w-full bg-slate-200 rounded-full h-3 mb-6">
+        <div id="game-progress" class="h-full progress-bar rounded-full transition-all duration-500" style="width: 10%"></div>
+       </div>
+       <div id="question-container" class="mb-6">
+        <h4 id="question-text" class="text-lg font-semibold text-slate-800 mb-4 p-4 bg-slate-50 rounded-xl"></h4>
+        <div id="options-container" class="space-y-3"></div>
+       </div>
+       <div id="feedback-container" class="hidden mb-6 p-4 rounded-xl text-center">
+        <p id="feedback-text" class="font-semibold text-lg"></p>
+        <p id="feedback-explanation" class="text-sm mt-2"></p>
+       </div><button id="next-btn" onclick="nextQuestion()" class="hidden w-full py-4 bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold rounded-xl hover:opacity-90 transition-all"> Pertanyaan Selanjutnya → </button>
+      </div><!-- Game Result -->
+      <div id="game-result" class="hidden text-center">
+       <div id="result-icon" class="text-8xl mb-4"></div>
+       <h3 id="result-title" class="heading-font text-3xl font-bold text-slate-800 mb-2"></h3>
+       <p id="result-desc" class="text-slate-500 mb-6"></p>
+       <div class="flex justify-center gap-6 mb-8">
+        <div class="bg-indigo-50 px-6 py-4 rounded-xl">
+         <p class="text-3xl font-bold text-indigo-600"><span id="final-score">0</span>/10</p>
+         <p class="text-sm text-slate-500">Jawaban Benar</p>
+        </div>
+        <div class="bg-purple-50 px-6 py-4 rounded-xl">
+         <p class="text-3xl font-bold text-purple-600"><span id="final-percentage">0</span>%</p>
+         <p class="text-sm text-slate-500">Persentase</p>
+        </div>
+       </div>
+       <div id="certificate-section" class="hidden">
+        <div id="confetti-container" class="relative h-4 mb-4"></div><button onclick="showCertificate()" class="px-8 py-4 bg-gradient-to-r from-amber-400 to-orange-500 text-white font-bold rounded-xl hover:opacity-90 transition-all shadow-lg mb-4 animate-pulse-glow"> 🏆 Lihat Sertifikat </button>
+       </div>
+       <div class="flex flex-wrap justify-center gap-4">
+        <button onclick="restartGame()" class="px-6 py-3 bg-slate-200 text-slate-700 font-semibold rounded-xl hover:bg-slate-300 transition-all"> 🔄 Main Lagi </button> <button id="lkpd-btn" onclick="showSection('lkpd')" class="hidden px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-semibold rounded-xl hover:opacity-90 transition-all"> 📝 Lanjut ke LKPD → </button>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Certificate Modal -->
+   <div id="certificate-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70">
+    <div class="w-full max-w-3xl">
+     <div class="certificate-bg rounded-lg p-8 md:p-12 relative">
+      <button onclick="closeCertificate()" class="absolute top-4 right-4 w-8 h-8 bg-amber-800 text-white rounded-full flex items-center justify-center hover:bg-amber-900">×</button>
+      <div class="text-center">
+       <div class="flex justify-center mb-4">
+        <div class="w-20 h-20 bg-amber-600 rounded-full flex items-center justify-center">
+         <span class="text-4xl">🏆</span>
+        </div>
+       </div>
+       <p class="text-amber-800 text-sm font-medium tracking-widest mb-2">SERTIFIKAT</p>
+       <h2 id="cert-title" class="heading-font text-2xl md:text-3xl font-bold text-amber-900 mb-4">KOMPETENSI PROYEK</h2>
+       <p class="text-amber-800 mb-2">Diberikan kepada:</p>
+       <p id="cert-name" class="heading-font text-3xl md:text-4xl font-bold text-amber-900 mb-4 border-b-2 border-amber-600 pb-2 inline-block px-8"></p>
+       <p class="text-amber-800 max-w-md mx-auto mb-6">Telah menyelesaikan pembelajaran dan lulus ujian kompetensi materi <strong>Proyek Kelas XII SMK</strong> dengan hasil yang memuaskan.</p>
+       <div class="flex justify-center gap-8 mb-6">
+        <div>
+         <p class="text-amber-700 text-sm">Skor</p>
+         <p id="cert-score" class="text-2xl font-bold text-amber-900"></p>
+        </div>
+        <div>
+         <p class="text-amber-700 text-sm">Tanggal</p>
+         <p id="cert-date" class="text-lg font-bold text-amber-900"></p>
+        </div>
+       </div>
+       <div class="flex justify-center">
+        <div class="text-center">
+         <div class="w-20 h-20 mx-auto mb-2 border-2 border-amber-600 rounded-full flex items-center justify-center bg-amber-100">
+          <span class="text-3xl">✅</span>
+         </div>
+         <p class="text-amber-800 text-sm font-medium">KOMPETEN</p>
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="text-center mt-4">
+      <button onclick="closeCertificate()" class="px-6 py-2 bg-white text-slate-700 font-semibold rounded-xl hover:bg-slate-100 transition-all"> Tutup </button>
+     </div>
+    </div>
+   </div><!-- LKPD Section -->
+   <section id="lkpd-section" class="pt-20 pb-24 px-4 hidden">
+    <div class="max-w-4xl mx-auto">
+     <div class="text-center mb-8">
+      <h2 class="heading-font text-3xl md:text-4xl font-bold text-white mb-2">📝 LKPD Proyek</h2>
+      <p class="text-slate-300">Lembar Kerja Peserta Didik untuk mengerjakan proyek</p>
+     </div>
+     <div id="lkpd-locked" class="glass-effect rounded-2xl p-8 text-center">
+      <div class="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-slate-400 to-slate-600 rounded-2xl flex items-center justify-center">
+       <span class="text-5xl">🔒</span>
+      </div>
+      <h3 class="heading-font text-2xl font-bold text-slate-800 mb-3">LKPD Terkunci</h3>
+      <p class="text-slate-500 mb-6">Kamu harus menyelesaikan game dan mendapatkan sertifikat terlebih dahulu untuk mengakses LKPD.</p><button onclick="showSection('game')" class="px-8 py-3 bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-semibold rounded-xl hover:opacity-90 transition-all"> 🎮 Kerjakan Game Dulu </button>
+     </div>
+     <div id="lkpd-unlocked" class="hidden">
+      <div class="glass-effect rounded-2xl p-8 text-center mb-6">
+       <div class="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-green-400 to-emerald-600 rounded-2xl flex items-center justify-center animate-float">
+        <span class="text-5xl">📋</span>
+       </div>
+       <h3 class="heading-font text-2xl font-bold text-slate-800 mb-3">LKPD Tersedia!</h3>
+       <p class="text-slate-500 mb-6">Selamat! Kamu sudah mendapatkan sertifikat. Sekarang saatnya mengerjakan LKPD Proyek.</p>
+       <div class="bg-green-50 border border-green-200 rounded-xl p-4 mb-6 inline-block">
+        <div class="flex items-center gap-2 text-green-700">
+         <span class="text-xl">✅</span> <span class="font-medium">Sertifikat: Diperoleh</span>
+        </div>
+       </div>
+       <div class="block">
+        <a href="https://www.canva.com/design/DAHCFktRpIU/TgvshejmbUFnFZTCE1Atpg/view?utm_content=DAHCFktRpIU&amp;utm_campaign=designshare&amp;utm_medium=link2&amp;utm_source=uniquelinks&amp;utlId=h40883a112f" target="_blank" rel="noopener noreferrer" class="inline-block px-8 py-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold rounded-xl hover:opacity-90 transition-all shadow-lg text-lg"> 📝 Buka LKPD Proyek </a>
+       </div>
+      </div>
+      <div class="glass-effect rounded-2xl p-6">
+       <h4 class="font-bold text-slate-800 mb-4">📌 Petunjuk Pengerjaan LKPD:</h4>
+       <ol class="space-y-3 text-slate-600">
+        <li class="flex items-start gap-3"><span class="w-6 h-6 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">1</span> <span>Baca seluruh instruksi di LKPD dengan teliti</span></li>
+        <li class="flex items-start gap-3"><span class="w-6 h-6 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">2</span> <span>Kerjakan setiap bagian sesuai dengan langkah-langkah yang ditentukan</span></li>
+        <li class="flex items-start gap-3"><span class="w-6 h-6 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">3</span> <span>Gunakan materi yang sudah dipelajari sebagai referensi</span></li>
+        <li class="flex items-start gap-3"><span class="w-6 h-6 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">4</span> <span>Kumpulkan hasil pekerjaan sesuai dengan ketentuan yang berlaku</span></li>
+       </ol>
+      </div>
+     </div>
+    </div>
+   </section>
+  </div>
+  <script>
+    // Configuration
+    const defaultConfig = {
+      site_title: 'E-Learning Proyek XII',
+      welcome_text: 'Selamat datang di platform e-learning interaktif! Pelajari materi, mainkan game edukatif, dan raih sertifikat kompetensimu.',
+      certificate_title: 'KOMPETENSI PROYEK',
+      primary_color: '#6366f1',
+      secondary_color: '#8b5cf6',
+      background_color: '#0f172a',
+      text_color: '#f8fafc',
+      accent_color: '#d946ef'
+    };
+
+    let config = { ...defaultConfig };
+
+    // Game Questions
+    const questions = [
+      {
+        question: "Apa yang dimaksud dengan proyek dalam konteks pembelajaran SMK?",
+        options: [
+          "Tugas harian yang dikerjakan di kelas",
+          "Kegiatan terstruktur untuk mencapai tujuan tertentu dengan batasan waktu",
+          "Ujian akhir semester",
+          "Pekerjaan rumah mingguan"
+        ],
+        correct: 1,
+        explanation: "Proyek adalah kegiatan yang terstruktur dengan tujuan spesifik dan memiliki batasan waktu tertentu."
+      },
+      {
+        question: "Tahap pertama dalam manajemen proyek adalah...",
+        options: [
+          "Pelaksanaan",
+          "Evaluasi",
+          "Perencanaan",
+          "Pelaporan"
+        ],
+        correct: 2,
+        explanation: "Perencanaan adalah tahap awal yang sangat penting untuk menentukan tujuan, ruang lingkup, dan timeline proyek."
+      },
+      {
+        question: "Dokumen yang berisi rencana detail pelaksanaan proyek disebut...",
+        options: [
+          "Laporan Akhir",
+          "Proposal Proyek",
+          "Jurnal Kegiatan",
+          "Sertifikat"
+        ],
+        correct: 1,
+        explanation: "Proposal proyek berisi rencana detail termasuk tujuan, metode, timeline, dan anggaran proyek."
+      },
+      {
+        question: "Apa fungsi utama dari timeline dalam sebuah proyek?",
+        options: [
+          "Menentukan anggaran proyek",
+          "Mengatur jadwal dan urutan kegiatan",
+          "Mengevaluasi hasil proyek",
+          "Membuat laporan akhir"
+        ],
+        correct: 1,
+        explanation: "Timeline berfungsi untuk mengatur jadwal dan urutan kegiatan agar proyek berjalan sesuai rencana."
+      },
+      {
+        question: "Siapa yang bertanggung jawab mengkoordinasi seluruh kegiatan proyek?",
+        options: [
+          "Anggota tim",
+          "Guru pembimbing",
+          "Ketua/Manajer proyek",
+          "Bendahara"
+        ],
+        correct: 2,
+        explanation: "Ketua atau manajer proyek bertanggung jawab untuk mengkoordinasi seluruh kegiatan dan anggota tim."
+      },
+      {
+        question: "Evaluasi proyek sebaiknya dilakukan pada waktu...",
+        options: [
+          "Hanya di akhir proyek",
+          "Hanya di awal proyek",
+          "Secara berkala selama dan setelah proyek",
+          "Tidak perlu dilakukan"
+        ],
+        correct: 2,
+        explanation: "Evaluasi berkala membantu mengidentifikasi masalah lebih awal dan memastikan proyek tetap on track."
+      },
+      {
+        question: "Apa yang harus dicantumkan dalam laporan akhir proyek?",
+        options: [
+          "Hanya foto kegiatan",
+          "Proses, hasil, kendala, dan pembelajaran dari proyek",
+          "Hanya daftar anggaran",
+          "Hanya jadwal kegiatan"
+        ],
+        correct: 1,
+        explanation: "Laporan akhir harus komprehensif mencakup proses, hasil, kendala, dan pembelajaran yang didapat."
+      },
+      {
+        question: "Apa yang dimaksud dengan indikator keberhasilan proyek?",
+        options: [
+          "Jumlah anggaran yang digunakan",
+          "Kriteria yang menunjukkan proyek berhasil atau tidak",
+          "Jumlah anggota tim",
+          "Lama waktu pengerjaan"
+        ],
+        correct: 1,
+        explanation: "Indikator keberhasilan adalah kriteria terukur yang menunjukkan apakah proyek mencapai tujuannya."
+      },
+      {
+        question: "Skill apa yang paling penting dikembangkan melalui pembelajaran berbasis proyek?",
+        options: [
+          "Menghafal materi",
+          "Kolaborasi, problem solving, dan manajemen waktu",
+          "Mengerjakan soal pilihan ganda",
+          "Menulis dengan cepat"
+        ],
+        correct: 1,
+        explanation: "Pembelajaran berbasis proyek mengembangkan soft skills seperti kolaborasi, problem solving, dan manajemen waktu."
+      },
+      {
+        question: "Apa yang harus dilakukan jika proyek mengalami kendala atau hambatan?",
+        options: [
+          "Menghentikan proyek",
+          "Mengabaikan kendala tersebut",
+          "Mengidentifikasi masalah dan mencari solusi alternatif",
+          "Menyalahkan anggota tim"
+        ],
+        correct: 2,
+        explanation: "Mengidentifikasi masalah dan mencari solusi alternatif adalah pendekatan profesional dalam menangani kendala."
+      }
+    ];
+
+    // Game State
+    let currentQuestion = 0;
+    let score = 0;
+    let playerName = '';
+    let gameCompleted = false;
+    let certificateEarned = false;
+
+    // Progress Tracking
+    let materiViewed = {
+      infografis: false,
+      video: false,
+      presentasi: false
+    };
+
+    // Initialize SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (newConfig) => {
+          config = { ...defaultConfig, ...newConfig };
+          updateUI();
+        },
+        mapToCapabilities: (cfg) => ({
+          recolorables: [
+            {
+              get: () => cfg.primary_color || defaultConfig.primary_color,
+              set: (v) => { cfg.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); }
+            },
+            {
+              get: () => cfg.secondary_color || defaultConfig.secondary_color,
+              set: (v) => { cfg.secondary_color = v; window.elementSdk.setConfig({ secondary_color: v }); }
+            },
+            {
+              get: () => cfg.background_color || defaultConfig.background_color,
+              set: (v) => { cfg.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+            },
+            {
+              get: () => cfg.text_color || defaultConfig.text_color,
+              set: (v) => { cfg.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+            },
+            {
+              get: () => cfg.accent_color || defaultConfig.accent_color,
+              set: (v) => { cfg.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ['site_title', cfg.site_title || defaultConfig.site_title],
+          ['welcome_text', cfg.welcome_text || defaultConfig.welcome_text],
+          ['certificate_title', cfg.certificate_title || defaultConfig.certificate_title]
+        ])
+      });
+    }
+
+    function updateUI() {
+      document.getElementById('nav-title').textContent = config.site_title || defaultConfig.site_title;
+      document.getElementById('welcome-text').textContent = config.welcome_text || defaultConfig.welcome_text;
+      document.getElementById('cert-title').textContent = config.certificate_title || defaultConfig.certificate_title;
+    }
+
+    // Section Navigation
+    function showSection(section) {
+      const sections = ['home', 'materi', 'game', 'lkpd'];
+      sections.forEach(s => {
+        document.getElementById(`${s}-section`).classList.add('hidden');
+      });
+      document.getElementById(`${section}-section`).classList.remove('hidden');
+      
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      updateProgress();
+    }
+
+    // Mark Materi as Viewed
+    function markAsViewed(type) {
+      materiViewed[type] = true;
+      updateMateriStatus();
+      updateProgress();
+    }
+
+    function updateMateriStatus() {
+      Object.keys(materiViewed).forEach(key => {
+        const statusEl = document.getElementById(`${key}-status`);
+        if (statusEl && materiViewed[key]) {
+          statusEl.textContent = '✓ Sudah dilihat';
+          statusEl.className = 'px-2 py-1 bg-green-100 text-green-600 text-xs font-medium rounded-full';
+        }
+      });
+    }
+
+    // Progress Calculation
+    function updateProgress() {
+      let progress = 0;
+      const viewedCount = Object.values(materiViewed).filter(v => v).length;
+      progress += (viewedCount / 3) * 30; // Materi = 30%
+      
+      if (gameCompleted) progress += 40; // Game = 40%
+      if (certificateEarned) progress += 30; // Certificate = 30%
+      
+      document.getElementById('progress-fill').style.width = `${Math.round(progress)}%`;
+      document.getElementById('progress-text').textContent = `${Math.round(progress)}%`;
+    }
+
+    // Game Functions
+    function startGame() {
+      playerName = document.getElementById('player-name').value.trim();
+      if (!playerName) {
+        document.getElementById('player-name').classList.add('border-red-500');
+        document.getElementById('player-name').placeholder = 'Nama wajib diisi!';
+        return;
+      }
+      
+      currentQuestion = 0;
+      score = 0;
+      
+      document.getElementById('game-start').classList.add('hidden');
+      document.getElementById('game-questions').classList.remove('hidden');
+      document.getElementById('game-result').classList.add('hidden');
+      
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = questions[currentQuestion];
+      document.getElementById('current-question').textContent = currentQuestion + 1;
+      document.getElementById('current-score').textContent = score;
+      document.getElementById('game-progress').style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+      document.getElementById('question-text').textContent = q.question;
+      
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+      
+      q.options.forEach((option, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full p-4 text-left bg-slate-50 hover:bg-indigo-50 border-2 border-slate-200 hover:border-indigo-300 rounded-xl transition-all font-medium text-slate-700';
+        btn.innerHTML = `<span class="inline-block w-8 h-8 mr-3 bg-slate-200 text-slate-600 rounded-lg text-center leading-8 font-bold">${String.fromCharCode(65 + index)}</span>${option}`;
+        btn.onclick = () => selectAnswer(index, btn);
+        optionsContainer.appendChild(btn);
+      });
+      
+      document.getElementById('feedback-container').classList.add('hidden');
+      document.getElementById('next-btn').classList.add('hidden');
+    }
+
+    function selectAnswer(index, btn) {
+      const q = questions[currentQuestion];
+      const options = document.querySelectorAll('#options-container button');
+      
+      options.forEach((opt, i) => {
+        opt.disabled = true;
+        if (i === q.correct) {
+          opt.className = 'w-full p-4 text-left bg-green-100 border-2 border-green-500 rounded-xl font-medium text-green-700';
+        } else if (i === index && index !== q.correct) {
+          opt.className = 'w-full p-4 text-left bg-red-100 border-2 border-red-500 rounded-xl font-medium text-red-700';
+        } else {
+          opt.className = 'w-full p-4 text-left bg-slate-50 border-2 border-slate-200 rounded-xl font-medium text-slate-400';
+        }
+      });
+      
+      const feedbackContainer = document.getElementById('feedback-container');
+      const feedbackText = document.getElementById('feedback-text');
+      const feedbackExplanation = document.getElementById('feedback-explanation');
+      
+      if (index === q.correct) {
+        score++;
+        feedbackContainer.className = 'mb-6 p-4 rounded-xl text-center bg-green-100 border border-green-300';
+        feedbackText.className = 'font-semibold text-lg text-green-700';
+        feedbackText.textContent = '✅ Benar! Jawaban kamu tepat!';
+      } else {
+        feedbackContainer.className = 'mb-6 p-4 rounded-xl text-center bg-red-100 border border-red-300';
+        feedbackText.className = 'font-semibold text-lg text-red-700';
+        feedbackText.textContent = '❌ Kurang tepat!';
+      }
+      
+      feedbackExplanation.textContent = q.explanation;
+      feedbackExplanation.className = 'text-sm mt-2 text-slate-600';
+      feedbackContainer.classList.remove('hidden');
+      
+      document.getElementById('current-score').textContent = score;
+      
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.classList.remove('hidden');
+      nextBtn.textContent = currentQuestion < questions.length - 1 ? 'Pertanyaan Selanjutnya →' : 'Lihat Hasil 🏆';
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById('game-questions').classList.add('hidden');
+      document.getElementById('game-result').classList.remove('hidden');
+      
+      gameCompleted = true;
+      const percentage = Math.round((score / questions.length) * 100);
+      
+      document.getElementById('final-score').textContent = score;
+      document.getElementById('final-percentage').textContent = percentage;
+      
+      const resultIcon = document.getElementById('result-icon');
+      const resultTitle = document.getElementById('result-title');
+      const resultDesc = document.getElementById('result-desc');
+      const certSection = document.getElementById('certificate-section');
+      const lkpdBtn = document.getElementById('lkpd-btn');
+      
+      if (percentage >= 80) {
+        certificateEarned = true;
+        resultIcon.textContent = '🎉';
+        resultTitle.textContent = 'Selamat! Kamu Lulus!';
+        resultTitle.className = 'heading-font text-3xl font-bold text-green-600 mb-2';
+        resultDesc.textContent = `Hebat ${playerName}! Kamu berhasil menjawab ${score} dari ${questions.length} pertanyaan dengan benar dan mendapatkan sertifikat kompetensi!`;
+        certSection.classList.remove('hidden');
+        lkpdBtn.classList.remove('hidden');
+        
+        // Unlock LKPD
+        document.getElementById('lkpd-locked').classList.add('hidden');
+        document.getElementById('lkpd-unlocked').classList.remove('hidden');
+        
+        // Create confetti
+        createConfetti();
+      } else {
+        resultIcon.textContent = '💪';
+        resultTitle.textContent = 'Coba Lagi!';
+        resultTitle.className = 'heading-font text-3xl font-bold text-amber-600 mb-2';
+        resultDesc.textContent = `${playerName}, kamu menjawab ${score} dari ${questions.length} pertanyaan dengan benar. Kamu butuh minimal 80% untuk mendapatkan sertifikat. Pelajari materinya lagi ya!`;
+        certSection.classList.add('hidden');
+        lkpdBtn.classList.add('hidden');
+      }
+      
+      updateProgress();
+    }
+
+    function createConfetti() {
+      const container = document.getElementById('confetti-container');
+      const colors = ['#6366f1', '#8b5cf6', '#d946ef', '#f59e0b', '#10b981'];
+      
+      for (let i = 0; i < 30; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti-piece';
+        confetti.style.left = `${Math.random() * 100}%`;
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+        confetti.style.animationDelay = `${Math.random() * 0.5}s`;
+        container.appendChild(confetti);
+        
+        setTimeout(() => confetti.remove(), 1500);
+      }
+    }
+
+    function showCertificate() {
+      document.getElementById('cert-name').textContent = playerName;
+      document.getElementById('cert-score').textContent = `${score}/${questions.length} (${Math.round((score / questions.length) * 100)}%)`;
+      
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('cert-date').textContent = dateStr;
+      
+      document.getElementById('certificate-modal').classList.remove('hidden');
+      document.getElementById('certificate-modal').classList.add('flex');
+    }
+
+    function closeCertificate() {
+      document.getElementById('certificate-modal').classList.add('hidden');
+      document.getElementById('certificate-modal').classList.remove('flex');
+    }
+
+    function restartGame() {
+      currentQuestion = 0;
+      score = 0;
+      
+      document.getElementById('game-start').classList.remove('hidden');
+      document.getElementById('game-questions').classList.add('hidden');
+      document.getElementById('game-result').classList.add('hidden');
+      document.getElementById('player-name').value = playerName;
+    }
+
+    // Initialize
+    updateUI();
+    updateMateriStatus();
+    updateProgress();
+
+    // Music Player
+    let isMusicPlaying = true;
+    const soundCloudUrl = 'https://on.soundcloud.com/w9tceJrNAQNHBcmWAU';
+
+    function toggleMusic() {
+      const musicToggle = document.getElementById('music-toggle');
+      const musicStatus = document.getElementById('music-status');
+      const musicIcon = document.getElementById('music-icon');
+
+      isMusicPlaying = !isMusicPlaying;
+
+      if (isMusicPlaying) {
+        musicIcon.textContent = '🔊';
+        musicStatus.textContent = 'Sedang diputar...';
+        musicToggle.className = 'w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full flex items-center justify-center hover:opacity-90 transition-all shadow-lg hover:shadow-purple-500/50 animate-pulse';
+      } else {
+        musicIcon.textContent = '🔇';
+        musicStatus.textContent = 'Dijeda';
+        musicToggle.className = 'w-12 h-12 bg-gradient-to-r from-slate-400 to-slate-500 text-white rounded-full flex items-center justify-center hover:opacity-90 transition-all shadow-lg';
+      }
+    }
+
+    // Auto-play music on load
+    window.addEventListener('load', () => {
+      // Open music link in new tab silently (music will play there)
+      const musicFrame = document.createElement('iframe');
+      musicFrame.style.display = 'none';
+      musicFrame.src = soundCloudUrl;
+      document.body.appendChild(musicFrame);
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d26e812132ef936',t:'MTc3MTg1MTYzMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
